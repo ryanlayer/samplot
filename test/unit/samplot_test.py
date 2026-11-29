@@ -1,5 +1,6 @@
 import unittest
 import sys
+from unittest.mock import Mock
 
 from samplot import samplot
 
@@ -1120,6 +1121,42 @@ class Test_pairs(unittest.TestCase):
 
 #{{{ class Test_linked(unittest.TestCase):
 class Test_linked(unittest.TestCase):
+    def test_read_ingestion_preserves_molecular_identifiers(self):
+        alignment_file = Mock()
+        alignment_file.get_reference_name.return_value = 'chr8'
+        pairs, splits, linked_reads = {}, {}, {}
+        identifiers = ('molecule-a', '007', '7', 7, None)
+
+        for index, identifier in enumerate(identifiers):
+            tags = {'SA': 'chr8,170,+,50S50M,60,0;'}
+            if identifier is not None:
+                tags['MI'] = identifier
+            read = Mock(
+                query_name='read-{}'.format(index),
+                reference_id=0,
+                reference_start=100,
+                reference_end=150,
+                cigarstring='50M50S',
+                is_unmapped=False,
+                is_paired=True,
+                is_secondary=False,
+                is_supplementary=False,
+                is_reverse=False,
+                has_tag=tags.__contains__,
+                get_tag=tags.__getitem__,
+            )
+            samplot.add_pair_end(alignment_file, read, pairs, linked_reads, False)
+            samplot.add_split(read, splits, alignment_file, linked_reads, False)
+            self.assertEqual(pairs[0][read.query_name][0].MI, identifier)
+            self.assertEqual(splits[0][read.query_name][0].MI, identifier)
+
+        self.assertEqual(linked_reads, {0: {
+            'molecule-a': [['read-0'], ['read-0']],
+            '007': [['read-1'], ['read-1']],
+            '7': [['read-2'], ['read-2']],
+            7: [['read-3'], ['read-3']],
+        }})
+
     #{{{def test_get_split_insert_size(self):
     def test_get_linked_plan(self):
 
