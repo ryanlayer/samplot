@@ -154,6 +154,21 @@ options:
 conda install -c bioconda samplot 
 ```
 
+### Overlapping axis labels
+
+If axis labels overlap, check the Matplotlib version in the same environment
+where you run Samplot:
+
+```sh
+python -c "import matplotlib; print(matplotlib.__version__)"
+```
+
+The [Python package requirements](requirements.txt) specify `matplotlib<3.7`
+as a workaround for [reported label overlap](https://github.com/ryanlayer/samplot/pull/192).
+If the version is 3.7 or newer, use a fresh Samplot environment with a compatible
+Matplotlib version. For Bioconda, include the constraint `matplotlib-base<3.7`
+when creating the environment.
+
 ## Examples: 
 
 Samplot requires either BAM files or CRAM files as primary input. If you use
