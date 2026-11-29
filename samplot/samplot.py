@@ -383,8 +383,8 @@ def plot_coverage(
 class PairedEnd:
     """container of paired-end read info
 
-    Contains start(int), end(int), strand(bool True=forward), MI (int
-    molecular identifier), HP (int haplotype)
+    Contains start(int), end(int), strand(bool True=forward), MI (string or
+    integer molecular identifier), HP (int haplotype)
     """
 
     def __init__(self, chrm, start, end, is_reverse, MI_tag, HP_tag):
@@ -392,8 +392,8 @@ class PairedEnd:
 
         Genomic interval is defined by start and end integers
         Strand is opposite of is_reverse
-        Molecular identifier and Haplotype are integers if present, else
-        False
+        The molecular identifier is a string or integer. The haplotype is an
+        integer. Either can be omitted.
         """
         self.pos = genome_interval(chrm, start, end)
         self.strand = not (is_reverse)
@@ -438,11 +438,9 @@ def add_pair_end(bam_file, read, pairs, linked_reads, ignore_hp):
     if read.is_supplementary:
         return
 
-    MI_tag = False
+    MI_tag = read.get_tag("MI") if read.has_tag("MI") else None
     HP_tag = False
 
-    if read.has_tag("MI"):
-        MI_tag = int(read.get_tag("MI"))
     if not ignore_hp and read.has_tag("HP"):
         HP_tag = int(read.get_tag("HP"))
 
@@ -760,7 +758,7 @@ class SplitRead:
     """container of split read info
 
     Contains start(int), end(int), strand(bool True=forward), query
-    position (int), MI (int molecular identifier), HP (int haplotype)
+    position (int), MI (string or integer molecular identifier), HP (int haplotype)
     """
 
     def __init__(self, chrm, start, end, strand, query_pos, MI_tag=None, HP_tag=None):
@@ -768,8 +766,8 @@ class SplitRead:
 
         Genomic interval is defined by start, end, and query_pos integers
         Strand is opposite of is_reverse
-        Molecular identifier and Haplotype are integers if present, else
-        False
+        The molecular identifier is a string or integer. The haplotype is an
+        integer. Either can be omitted.
         """
         self.pos = genome_interval(chrm, start, end)
         self.strand = strand
@@ -855,9 +853,7 @@ def add_split(read, splits, bam_file, linked_reads, ignore_hp):
     qs_pos, qe_pos = calc_query_pos_from_cigar(read.cigarstring, (not read.is_reverse))
 
     HP_tag = False
-    MI_tag = False
-    if read.has_tag("MI"):
-        MI_tag = int(read.get_tag("MI"))
+    MI_tag = read.get_tag("MI") if read.has_tag("MI") else None
 
     if not ignore_hp and read.has_tag("HP"):
         HP_tag = int(read.get_tag("HP"))
