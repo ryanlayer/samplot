@@ -3201,7 +3201,7 @@ def get_interval_range_plan_start_end(ranges, interval):
 
 # {{{def get_transcript_plan(ranges, transcript_file):
 def get_transcript_plan(ranges, transcript_file):
-    genes = {}
+    gene_ids = {}
     transcripts = {}
     cdss = {}
 
@@ -3217,19 +3217,9 @@ def get_transcript_plan(ranges, transcript_file):
                     [list(val.split("=")) for val in gene_annotation[8].split(";")]
                 )
 
-                info["strand"] = gene_annotation[6] == "+"
-
-                if "Name" not in info:
-                    continue
-
-                genes[info["Name"]] = [
-                    genome_interval(
-                        gene_annotation[0],
-                        int(gene_annotation[3]),
-                        int(gene_annotation[4]),
-                    ),
-                    info,
-                ]
+                # Transcripts refer to their parent by ID. Display names can repeat.
+                if "ID" in info:
+                    gene_ids[info["ID"]] = None
             elif gene_annotation[2] in ["transcript", "mRNA"]:
                 info = dict(
                     [list(val.split("=")) for val in gene_annotation[8].split(";")]
@@ -3266,8 +3256,7 @@ def get_transcript_plan(ranges, transcript_file):
                     )
                 )
     transcript_plan = []
-    for gene in genes:
-        gene_id = genes[gene][1]["ID"]
+    for gene_id in gene_ids:
         if gene_id not in transcripts:
             continue
         for transcript in transcripts[gene_id]:
@@ -3279,7 +3268,7 @@ def get_transcript_plan(ranges, transcript_file):
 
             step = plan_step(start, end, "TRANSCRIPT")
             step.info = {"Name": None, "Strand": None, "Exons": None}
-            step.info["Name"] = info["Name"]
+            step.info["Name"] = info.get("Name") or transcript
             step.info["Strand"] = info["strand"]
 
             exons = []

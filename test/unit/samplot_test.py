@@ -1,5 +1,6 @@
 import unittest
 import sys
+from unittest.mock import patch
 
 from samplot import samplot
 
@@ -779,6 +780,37 @@ class Test_annotation_plan(unittest.TestCase):
         self.assertEqual(None, e)
     #}}}
 #}}}
+
+class Test_transcript_plan(unittest.TestCase):
+    def transcript_names(self, rows):
+        ranges = [samplot.genome_interval("chrToy", 100, 1000)]
+        with patch.object(samplot, "get_tabix_iter", return_value=iter(rows)):
+            plan = samplot.get_transcript_plan(ranges, "synthetic.gff3.gz")
+        return [step.info["Name"] for step in plan]
+
+    def test_gene_without_display_name_retains_its_transcript(self):
+        rows = [
+            "chrToy\tfixture\tgene\t200\t800\t.\t+\t.\tID=gene1",
+            "chrToy\tfixture\tmRNA\t250\t750\t.\t+\t.\tID=tx1;Parent=gene1;Name=TranscriptOne",
+        ]
+        self.assertEqual(self.transcript_names(rows), ["TranscriptOne"])
+
+    def test_transcript_without_display_name_uses_id(self):
+        rows = [
+            "chrToy\tfixture\tgene\t200\t800\t.\t+\t.\tID=gene1;Name=GeneOne",
+            "chrToy\tfixture\tmRNA\t250\t750\t.\t+\t.\tID=tx1;Parent=gene1",
+        ]
+        self.assertEqual(self.transcript_names(rows), ["tx1"])
+
+    def test_genes_with_matching_display_names_keep_both_transcripts(self):
+        rows = [
+            "chrToy\tfixture\tgene\t200\t400\t.\t+\t.\tID=gene1;Name=Shared",
+            "chrToy\tfixture\tmRNA\t250\t350\t.\t+\t.\tID=tx1;Parent=gene1;Name=TranscriptOne",
+            "chrToy\tfixture\tgene\t600\t800\t.\t+\t.\tID=gene2;Name=Shared",
+            "chrToy\tfixture\tmRNA\t650\t750\t.\t+\t.\tID=tx2;Parent=gene2;Name=TranscriptTwo",
+        ]
+        self.assertEqual(self.transcript_names(rows), ["TranscriptOne", "TranscriptTwo"])
+
 
 #{{{class Test_splits(unittest.TestCase):
 class Test_splits(unittest.TestCase):
