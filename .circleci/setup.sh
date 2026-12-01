@@ -1,50 +1,42 @@
 #!/bin/bash
 
-set -exo pipefail
+set -euo pipefail
+: "${BASH_ENV:?CircleCI must set BASH_ENV}"
 
-WORKSPACE=$(pwd)
-
-# Set path
-echo "export PATH=$WORKSPACE/anaconda/bin:$PATH" >> $BASH_ENV
-source $BASH_ENV
-
-## Passed from .circleci/config.yml (Only 3 permited)
-pythonversion=$1
-if (( $pythonversion != 3 ))
-then
-    echo -e "\nERROR: Python 3 designation required. Python version $pythonversion was supplied. Please correct and run again\n"
-    exit 1   
-fi 
-
-# setup conda and dependencies 
-if [[ ! -d $WORKSPACE/anaconda ]]; then
-    mkdir -p $WORKSPACE
-
-    # step 1: download and install anaconda
-    if [[ $OSTYPE == darwin* ]]; then
-        tag="MacOSX"
-        tag2="darwin"
-    elif [[ $OSTYPE == linux* ]]; then
-        tag="Linux"
-        tag2="linux"
-    else
-        echo "Unsupported OS: $OSTYPE"
+miniforge_version=26.9.4-2
+case "$(uname -s):$(uname -m)" in
+    Linux:x86_64)
+        platform=Linux-x86_64
+        digest=bbaf16b3897da24c4be50315934ba74848f617b4495982841d6a0a60e0edbbdf
+        checksum=(sha256sum --check)
+        ;;
+    Darwin:arm64)
+        platform=MacOSX-arm64
+        digest=fb567612b76f4ef46de326f04425dbe381b6afc6a66c545f5043255a5ef34258
+        checksum=(shasum --algorithm 256 --check)
+        ;;
+    *)
+        printf 'Unsupported Samplot CI platform: %s\n' "$(uname -sm)" >&2
         exit 1
-    fi  
+        ;;
+esac
 
-    curl -O https://repo.anaconda.com/miniconda/Miniconda$pythonversion-latest-$tag-x86_64.sh
-    sudo bash Miniconda$pythonversion-latest-$tag-x86_64.sh -b -p $WORKSPACE/anaconda/
-    sudo chown -R $USER $WORKSPACE/anaconda/
+installation=$(mktemp -d "${TMPDIR:-/tmp}/samplot-ci.XXXXXXXX")
+asset="Miniforge3-$miniforge_version-$platform.sh"
+installer="$installation/$asset"
+trap 'rm -f "$installer"' EXIT
 
-    mkdir -p $WORKSPACE/anaconda/conda-bld/$tag-64
+curl --fail --silent --show-error --location --retry 3 \
+    "https://github.com/conda-forge/miniforge/releases/download/$miniforge_version/$asset" \
+    --output "$installer"
+printf '%s  %s\n' "$digest" "$installer" | "${checksum[@]}"
+bash "$installer" -b -p "$installation/miniforge"
 
-    # step 3: setup channels
-    conda config --system --add channels defaults
-    conda config --system --add channels r
-    conda config --system --add channels bioconda
-    conda config --system --add channels conda-forge
+# Matplotlib <3.7 requires an older Python than the installer base may provide.
+environment="$installation/samplot"
+"$installation/miniforge/bin/conda" create --yes --no-default-packages \
+    --override-channels --strict-channel-priority -c conda-forge -c bioconda \
+    --prefix "$environment" python=3.11 pip setuptools wheel --file requirements.txt
 
-    # step 3: install Samplot requirements
-    conda install -y --file requirements.txt
-
-fi
+printf 'source %q\nconda activate %q\n' \
+    "$installation/miniforge/etc/profile.d/conda.sh" "$environment" >> "$BASH_ENV"
