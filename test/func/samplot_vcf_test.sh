@@ -6,6 +6,8 @@ test -e ssshtest || wget -q https://raw.githubusercontent.com/ryanlayer/ssshtest
 STOP_ON_FAIL=0
 data_path="test/data/"
 func_path="test/func/"
+same_chrom_tra_plot="TRA_1_24804398_1_43059290.png"
+cross_chrom_tra_plot="TRA_1_24804399_4_99813787.png"
 
 bam_1=$data_path"NA12878_restricted.bam"
 bam_2=$data_path"NA12889_restricted.bam"
@@ -110,8 +112,8 @@ if [ $from_vcf_auto ]; then
     assert_equal $test_dir/DUP_11_67974431_67975639.png $( ls $test_dir/DUP_11_67974431_67975639.png )
     assert_equal $test_dir/INV_12_12544867_12546613.png $( ls $test_dir/INV_12_12544867_12546613.png )
     assert_equal $test_dir/DEL_19_12694866_12698924.png $( ls $test_dir/DEL_19_12694866_12698924.png )
-    assert_equal $test_dir/TRA_1_24804398_43059290.png $( ls $test_dir/TRA_1_24804398_43059290.png )
-    assert_equal $test_dir/TRA_1_24804399_99813787.png $( ls $test_dir/TRA_1_24804399_99813787.png )
+    assert_equal "$test_dir/$same_chrom_tra_plot" "$(ls "$test_dir/$same_chrom_tra_plot")"
+    assert_equal "$test_dir/$cross_chrom_tra_plot" "$(ls "$test_dir/$cross_chrom_tra_plot")"
 fi
 rm -f $cmd_file
 rm -rf $test_dir
@@ -138,8 +140,8 @@ if [ $from_vcf_auto_multithread ]; then
     assert_equal $test_dir/DUP_11_67974431_67975639.png $( ls $test_dir/DUP_11_67974431_67975639.png )
     assert_equal $test_dir/INV_12_12544867_12546613.png $( ls $test_dir/INV_12_12544867_12546613.png )
     assert_equal $test_dir/DEL_19_12694866_12698924.png $( ls $test_dir/DEL_19_12694866_12698924.png )
-    assert_equal $test_dir/TRA_1_24804398_43059290.png $( ls $test_dir/TRA_1_24804398_43059290.png )
-    assert_equal $test_dir/TRA_1_24804399_99813787.png $( ls $test_dir/TRA_1_24804399_99813787.png )
+    assert_equal "$test_dir/$same_chrom_tra_plot" "$(ls "$test_dir/$same_chrom_tra_plot")"
+    assert_equal "$test_dir/$cross_chrom_tra_plot" "$(ls "$test_dir/$cross_chrom_tra_plot")"
 fi
 rm -f $cmd_file
 rm -rf $test_dir
@@ -166,8 +168,8 @@ if [ $plot_all ]; then
     assert_equal "$test_dir/DEL_19_12694866_12698924.png" $( ls "$test_dir/DEL_19_12694866_12698924.png" )
     assert_equal "$test_dir/DUP_4_99813786_99817098.png" $( ls "$test_dir/DUP_4_99813786_99817098.png" )
     assert_equal "$test_dir/DUP_4_99813786_99817098.png" $( ls "$test_dir/DUP_4_99813786_99817098.png" )
-    assert_equal "$test_dir/TRA_1_24804398_43059290.png" $( ls $test_dir/TRA_1_24804398_43059290.png )
-    assert_equal "$test_dir/TRA_1_24804399_99813787.png" $( ls $test_dir/TRA_1_24804399_99813787.png )
+    assert_equal "$test_dir/$same_chrom_tra_plot" "$(ls "$test_dir/$same_chrom_tra_plot")"
+    assert_equal "$test_dir/$cross_chrom_tra_plot" "$(ls "$test_dir/$cross_chrom_tra_plot")"
     assert_equal "$test_dir/DEL_1_24804397_24807302.png" $( ls "$test_dir/DEL_1_24804397_24807302.png" )
     assert_equal "$test_dir/DUP_11_67974431_67975639.png" $( ls "$test_dir/DUP_11_67974431_67975639.png" )
     assert_equal "$test_dir/INV_12_12544867_12546613.png" $( ls "$test_dir/INV_12_12544867_12546613.png" )
@@ -199,8 +201,8 @@ if [ $plot_all_multithread ]; then
     assert_equal "$test_dir/DEL_19_12694866_12698924.png" $( ls "$test_dir/DEL_19_12694866_12698924.png" )
     assert_equal "$test_dir/DUP_4_99813786_99817098.png" $( ls "$test_dir/DUP_4_99813786_99817098.png" )
     assert_equal "$test_dir/DUP_4_99813786_99817098.png" $( ls "$test_dir/DUP_4_99813786_99817098.png" )
-    assert_equal "$test_dir/TRA_1_24804398_43059290.png" $( ls $test_dir/TRA_1_24804398_43059290.png )
-    assert_equal "$test_dir/TRA_1_24804399_99813787.png" $( ls $test_dir/TRA_1_24804399_99813787.png )
+    assert_equal "$test_dir/$same_chrom_tra_plot" "$(ls "$test_dir/$same_chrom_tra_plot")"
+    assert_equal "$test_dir/$cross_chrom_tra_plot" "$(ls "$test_dir/$cross_chrom_tra_plot")"
     assert_equal "$test_dir/DEL_1_24804397_24807302.png" $( ls "$test_dir/DEL_1_24804397_24807302.png" )
     assert_equal "$test_dir/DUP_11_67974431_67975639.png" $( ls "$test_dir/DUP_11_67974431_67975639.png" )
     assert_equal "$test_dir/INV_12_12544867_12546613.png" $( ls "$test_dir/INV_12_12544867_12546613.png" )
@@ -253,8 +255,8 @@ if [ $denovo_only ]; then
     echo "===================================================================="
     assert_equal "$test_dir/DEL_19_12694867_12698924.png" $( ls "$test_dir/DEL_19_12694867_12698924.png" )
     assert_equal "" $( ls "$test_dir/DUP_4_99813786_99817098.png" )
-    assert_equal "" $( ls "$test_dir/TRA_1_24804399_43059290.png" )
-    assert_equal "" $( ls "$test_dir/TRA_1_24804398_99813787.png" )
+    assert_equal "" "$(ls "$test_dir/$same_chrom_tra_plot")"
+    assert_equal "" "$(ls "$test_dir/$cross_chrom_tra_plot")"
     assert_equal "" $( ls "$test_dir/DEL_1_24804397_24807302.png" )
 fi
 

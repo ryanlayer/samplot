@@ -1,65 +1,43 @@
+version: 2.1
 
-version: 2
-
-variables:
-  setup_p3: &setup_p3
-    run:
-      shell: /bin/bash
-      name: Setup Samplot python3 dependencies
-      command: bash .circleci/setup.sh 3
-  run_plot_tests: &run_plot_tests
-    run:
-      shell: /bin/bash
-      name: Functional Tests for Samplot
-      command: bash test/func/samplot_test.sh
-      no_output_timeout: 1h 
-  run_vcf_tests: &run_vcf_tests
-    run:
-      shell: /bin/bash
-      name: Functional Tests for Samplot
-      command: bash test/func/samplot_vcf_test.sh
-      no_output_timeout: 1h 
-  run_unit_tests: &run_unit_tests
-    run:
-      shell: /bin/bash
-      name: Functional Tests for Samplot
-      command: python test/unit/samplot_test.py
-      no_output_timeout: 1h 
-  macos: &macos
-    macos:
-      xcode: "12.5.1"
-  linux: &linux
-    machine: ubuntu-2004:202201-02
-  install_samplot: &install_samplot
-    run:
-      name: Install Samplot
-      command: python setup.py install
-
-
+commands:
+  run-samplot-tests:
+    steps:
+      - checkout
+      - run:
+          name: Set up Python 3.11 and test dependencies
+          command: bash .circleci/setup.sh
+      - run:
+          name: Install Samplot
+          command: python -m pip install --no-build-isolation --no-deps .
+      - run:
+          name: Run plot functional tests
+          command: bash test/func/samplot_test.sh
+          no_output_timeout: 1h
+      - run:
+          name: Run VCF functional tests
+          command: bash test/func/samplot_vcf_test.sh
+          no_output_timeout: 1h
+      - run:
+          name: Run unit tests
+          command: python test/unit/samplot_test.py
+          no_output_timeout: 1h
 
 jobs:
   test-linux-python3:
-    <<: *linux
+    machine:
+      image: ubuntu-2404:2026.11.1
+    resource_class: medium
     steps:
-      - checkout
-      - *setup_p3
-      - *install_samplot 
-      - *run_plot_tests
-      - *run_vcf_tests
-      - *run_unit_tests
+      - run-samplot-tests
   test-macos-python3:
-    <<: *macos
+    macos:
+      xcode: "16.4.0"
+    resource_class: m4pro.medium
     steps:
-      - checkout
-      - *setup_p3
-      - *install_samplot
-      - *run_plot_tests
-      - *run_vcf_tests
-      - *run_unit_tests
-
+      - run-samplot-tests
 
 workflows:
-  version: 2
   samplot-unit-tests:
     jobs:
       - test-linux-python3
